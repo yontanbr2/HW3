@@ -22,7 +22,7 @@ public class GameWindow {
 	
 	private String windowTitle;
 	
-	public GameWindow(int screenWidth, int screenHeight, String windowTitle) {
+public GameWindow(int screenWidth, int screenHeight, String windowTitle) {
 		this.windowTitle = windowTitle;
 		
 		// Initialize LWJGL & GLFW

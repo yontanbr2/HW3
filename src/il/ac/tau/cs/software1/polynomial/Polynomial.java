@@ -38,7 +38,7 @@ public class Polynomial {
 	public Polynomial(double[] coefficients) {
 		degree = getMaxDegByArray(coefficients);
 		coff = new double[degree + 1];
-		for (int i = 0; i < degree; i++) {
+		for (int i = 0; i < degree + 1; i++) {
 			coff[i] = coefficients[i];
 		}
 	}
@@ -73,22 +73,32 @@ public class Polynomial {
 	 * @pre: n >= 0
 	 */
 	public void setCoefficient(int n, double c) {
-		// TODO (Question 2): implement
-		if (c == 0 && n == degree) {
-			degree--;
-			coff[n] = c;
-			return;
-		} else if (n <= degree) {
-			coff[n] = c;
+		if (n < 0) {
 			return;
 		}
 
-		double[] temp = new double[n];
-		for (int i = 0; i < coff.length; i++) {
-			temp[i] = coff[i];
+		if (n >= coff.length) {
+			if (c == 0.0) {
+				return;
+			}
+			double[] temp = new double[n + 1];
+			System.arraycopy(coff, 0, temp, 0, coff.length);
+			coff = temp;
 		}
-		temp[n] = c;
-		coff = temp;
+
+		coff[n] = c;
+
+		int newDegree = coff.length - 1;
+		while (newDegree > 0 && coff[newDegree] == 0.0) {
+			newDegree--;
+		}
+		degree = newDegree;
+
+		if (coff.length != degree + 1) {
+			double[] trimmed = new double[degree + 1];
+			System.arraycopy(coff, 0, trimmed, 0, degree + 1);
+			coff = trimmed;
+		}
 	}
 
 	/*
@@ -102,9 +112,9 @@ public class Polynomial {
 		double[] sum = new double[maxDeg];
 
 		for (int i = 0; i < sum.length; i++) {
-			sum[i] = coff[i] + polynomial.getCoefficient(i);
+			sum[i] = this.getCoefficient(i)+ polynomial.getCoefficient(i);
 		}
-		return Polynomial(sum);
+		return new Polynomial(sum);
 
 	}
 
@@ -120,7 +130,7 @@ public class Polynomial {
 		for (int i = 0; i < sum.length; i++) {
 			sum[i] = coff[i] * a;
 		}
-		return Polynomial(sum);
+		return new Polynomial(sum);
 
 	}
 
@@ -144,13 +154,13 @@ public class Polynomial {
 	 */
 	public Polynomial getFirstDerivation() {
 		if (degree == 0) {
-			return Polynomial();
+			return new Polynomial();
 		}
 		double[] derivative = new double[degree];
 		for (int i = 1; i < coff.length; i++) {
 			derivative[i - 1] = coff[i] * i;
 		}
-		return Polynomial(derivative);
+		return new Polynomial(derivative);
 	}
 
 	/*
@@ -161,7 +171,7 @@ public class Polynomial {
 	 * is 0, and the value of the second derivative at x is not 0.
 	 */
 	public boolean isExtrema(double x) {
-		polynomial temp = getFirstDerivation();
+		Polynomial temp = getFirstDerivation();
 		if (temp.computePolynomial(x) == 0 && temp.getFirstDerivation().computePolynomial(x) != 0) {
 			return true;
 		}
